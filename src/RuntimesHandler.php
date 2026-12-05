@@ -103,7 +103,7 @@ class RuntimesHandler implements RequestHandlerInterface
         }
 
         $versions = $this->listVersions();
-        $latestVersion = $versions[array_key_first($versions) + 1];
+        $latestVersion = $versions[array_key_first($versions)];
 
         return $this->render('embedded.html.twig', [
             'layers' => $this->listLayers($latestVersion, $selectedRegion),
@@ -174,6 +174,10 @@ class RuntimesHandler implements RequestHandlerInterface
         foreach ($releases as $release) {
             // Skip releases prior to 1.0.0
             if (Comparator::lessThan($release['name'], '1.0.0')) {
+                continue;
+            }
+            // Bref 4 has no layers (it uses Lambda managed runtimes), so no layers.json
+            if (Comparator::greaterThanOrEqualTo($release['name'], '4.0.0-dev')) {
                 continue;
             }
             $versions[] = $release['name'];
